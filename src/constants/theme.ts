@@ -1,65 +1,71 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
-
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
+/**
+ * Quiet, linen-and-ink palette inspired by the Darul Kutub (islamic-knowledge) reading app.
+ */
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#28251E',
+    background: '#FBF8F1',
+    backgroundElement: '#FFFDF8',
+    backgroundSelected: '#F2ECDF',
+    backgroundMuted: '#F2ECDF',
+    textSecondary: '#5F5A50',
+    textTertiary: '#777266',
+    border: '#E6DFD1',
+    heroText: '#FBF8F1',
+    heroMuted: '#D8D0C1',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#F3EEE4',
+    background: '#1C1A16',
+    backgroundElement: '#25231E',
+    backgroundSelected: '#302D26',
+    backgroundMuted: '#2A2722',
+    textSecondary: '#D0C9BA',
+    textTertiary: '#A8A195',
+    border: '#3A3731',
+    heroText: '#FBF8F1',
+    heroMuted: '#D8D0C1',
   },
+} as const;
+
+export const Palette = {
+  accent: '#A87532',
+  accentStrong: '#805522',
+  accentSoft: '#E8D6B5',
+  inkGreen: '#495748',
+  paper: '#EEE5D5',
+  line: '#E6DFD1',
+  danger: '#A24A3F',
+  white: '#FFFFFF',
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
+    serif: 'Georgia',
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {
     sans: 'normal',
-    serif: 'serif',
+    serif: 'Georgia',
     rounded: 'normal',
     mono: 'monospace',
   },
   web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
+    sans: "Arial, Helvetica, sans-serif",
+    serif: "Georgia, 'Times New Roman', serif",
+    rounded: "Arial, Helvetica, sans-serif",
+    mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
   },
 });
 
-export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
-} as const;
-
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const MaxContentWidth = 920;
+export const ReadingWidth = 790;
+export const Spacing = { half: 4, one: 8, two: 16, three: 24, four: 32, five: 40, six: 48 } as const;
