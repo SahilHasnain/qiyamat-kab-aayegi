@@ -5,12 +5,14 @@ import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 import AppHeader from '@/components/app-header';
 import { BodyText, Eyebrow, Heading, Page, useAppColors } from '@/components/ui';
 import { Fonts, MaxContentWidth, Palette } from '@/constants/theme';
-import { getTopicSummary, normalizeSearchText, topics, type BookTopic } from '@/lib/content';
+import { getTopicSummary, normalizeSearchText, type BookTopic } from '@/lib/content';
+import { useEdition } from '@/lib/edition';
 import { getCompletedTopics } from '@/lib/storage';
 
 export default function ContentsScreen() {
   const router = useRouter();
   const colors = useAppColors();
+  const { topics } = useEdition();
   const [query, setQuery] = useState('');
   const [completed, setCompleted] = useState<number[]>([]);
 
@@ -32,7 +34,7 @@ export default function ContentsScreen() {
     return topics.filter((topic) =>
       normalizeSearchText(`${topic.id} ${topic.title} ${getTopicSummary(topic)}`).includes(normalized)
     );
-  }, [query]);
+  }, [query, topics]);
 
   const renderItem = ({ item, index }: { item: BookTopic; index: number }) => {
     const isComplete = completed.includes(item.id);

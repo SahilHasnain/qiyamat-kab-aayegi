@@ -1,6 +1,12 @@
-const PROGRESS_KEY = 'qiyamat:progress-v2';
-const COMPLETED_KEY = 'qiyamat:completed-v2';
-const BOOKMARKS_KEY = 'qiyamat:bookmarks-v2';
+import { STORAGE_NAMESPACE } from '@/lib/brand';
+
+let activeEditionId = 'default';
+
+export function setActiveEditionId(editionId: string): void {
+  activeEditionId = editionId || 'default';
+}
+
+const storageKey = (name: string) => `${STORAGE_NAMESPACE}:${activeEditionId}:${name}-v2`;
 
 export type SavedProgress = {
   topicId: number;
@@ -35,15 +41,15 @@ async function writeJson(key: string, value: unknown): Promise<void> {
 }
 
 export async function getSavedProgress(): Promise<SavedProgress | null> {
-  return readJson<SavedProgress>(PROGRESS_KEY);
+  return readJson<SavedProgress>(storageKey('progress'));
 }
 
 export async function saveProgress(topicId: number): Promise<void> {
-  await writeJson(PROGRESS_KEY, { topicId, updatedAt: new Date().toISOString() } satisfies SavedProgress);
+  await writeJson(storageKey('progress'), { topicId, updatedAt: new Date().toISOString() } satisfies SavedProgress);
 }
 
 export async function getCompletedTopics(): Promise<number[]> {
-  return (await readJson<number[]>(COMPLETED_KEY)) ?? [];
+  return (await readJson<number[]>(storageKey('completed'))) ?? [];
 }
 
 export async function toggleTopicCompletion(topicId: number): Promise<boolean> {
@@ -53,12 +59,12 @@ export async function toggleTopicCompletion(topicId: number): Promise<boolean> {
   } else {
     completed.add(topicId);
   }
-  await writeJson(COMPLETED_KEY, [...completed].sort((a, b) => a - b));
+  await writeJson(storageKey('completed'), [...completed].sort((a, b) => a - b));
   return completed.has(topicId);
 }
 
 export async function getBookmarks(): Promise<SavedBookmark[]> {
-  return (await readJson<SavedBookmark[]>(BOOKMARKS_KEY)) ?? [];
+  return (await readJson<SavedBookmark[]>(storageKey('bookmarks'))) ?? [];
 }
 
 export async function toggleBookmark(bookmark: Omit<SavedBookmark, 'createdAt'>): Promise<boolean> {
@@ -67,11 +73,11 @@ export async function toggleBookmark(bookmark: Omit<SavedBookmark, 'createdAt'>)
   const next = exists
     ? bookmarks.filter((item) => item.id !== bookmark.id)
     : [{ ...bookmark, createdAt: new Date().toISOString() }, ...bookmarks];
-  await writeJson(BOOKMARKS_KEY, next);
+  await writeJson(storageKey('bookmarks'), next);
   return !exists;
 }
 
 export async function removeBookmark(id: string): Promise<void> {
   const bookmarks = await getBookmarks();
-  await writeJson(BOOKMARKS_KEY, bookmarks.filter((item) => item.id !== id));
+  await writeJson(storageKey('bookmarks'), bookmarks.filter((item) => item.id !== id));
 }

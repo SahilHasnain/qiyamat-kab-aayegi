@@ -1,56 +1,74 @@
-# Welcome to your Expo app 👋
+# Qiyamat brand reader
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A single Expo app with one shared Qiyamat-style reading experience and three selectable brands:
+
+- `qiyamat-kab-aayegi`
+- `addawlatul-makkiyyah`
+- `ikhteyarate-mustafa`
+
+Each brand supplies its own identity, icons, colors, copy, storage namespace, and complete book content. The reader, topics list, search, saved topics, progress, bottom controls, and continuous topic-based reading flow are shared.
 
 ## Get started
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Install dependencies:
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Start the default brand:
 
-### Other setup steps
+```bash
+npm start
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Start a specific brand:
 
-## Learn more
+```bash
+npm run project:start -- addawlatul-makkiyyah
+# or
+APP_PROJECT_ID=ikhteyarate-mustafa npm start
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Inspect the resolved Expo config:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npm run project:config -- ikhteyarate-mustafa
+```
 
-## Join the community
+Build with EAS (requires a brand `easProjectId`):
 
-Join our community of developers creating universal apps.
+```bash
+npm run project:build -- addawlatul-makkiyyah --platform android --profile production
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+See [BRANDS.md](./BRANDS.md) for the full brand workflow.
+
+## Verification
+
+```bash
+npm run typecheck
+npm run lint
+```
+
+Static web exports for every brand:
+
+```bash
+for id in qiyamat-kab-aayegi addawlatul-makkiyyah ikhteyarate-mustafa; do
+  APP_PROJECT_ID="$id" npx expo export --platform web --output-dir "dist/$id"
+done
+```
+
+## Content
+
+Brand content lives in `brands/<id>/content/book.ts` using the shared `meta` + `topics` shape. Qiyamat content was carried over from the original app. The two SQLite source books were exported verbatim into the same shape by:
+
+```bash
+python scripts/export-brand-content.py
+```
+
+PDF and printed-page metadata are intentionally excluded from the app data and UI. Arabic text and `ﷺ` are preserved exactly.
+
+## Project scripts
+
+`scripts/project.js` sets both `APP_PROJECT_ID` and `EXPO_PUBLIC_PROJECT_ID` before launching Expo or EAS. The public variable lets statically rendered web routes select the right brand at build time.

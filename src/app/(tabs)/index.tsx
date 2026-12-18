@@ -5,14 +5,15 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import AppHeader from '@/components/app-header';
 import { AppButton, BodyText, Card, Eyebrow, Heading, Page, ProgressTrack, useAppColors } from '@/components/ui';
 import { Fonts, Palette } from '@/constants/theme';
-import { bookMeta, getTopic, getTopicSummary, topics } from '@/lib/content';
+import { brand } from '@/lib/brand';
+import { getTopicSummary } from '@/lib/content';
+import { useEdition } from '@/lib/edition';
 import { getBookmarks, getCompletedTopics, getSavedProgress, type SavedBookmark, type SavedProgress } from '@/lib/storage';
-
-const FEATURED_IDS = [2, 15, 16, 62, 79];
 
 export default function HomeScreen() {
   const router = useRouter();
   const colors = useAppColors();
+  const { bookMeta, getTopic, topics } = useEdition();
   const [progress, setProgress] = useState<SavedProgress | null>(null);
   const [completed, setCompleted] = useState<number[]>([]);
   const [bookmarks, setBookmarks] = useState<SavedBookmark[]>([]);
@@ -33,7 +34,10 @@ export default function HomeScreen() {
   );
 
   const continueTopic = progress ? getTopic(progress.topicId) : undefined;
-  const featured = FEATURED_IDS.map(getTopic).filter((topic): topic is NonNullable<typeof topic> => Boolean(topic));
+  const featuredIds = brand.ui.featuredTopicIds ?? topics.slice(0, 5).map((topic) => topic.id);
+  const featured = featuredIds
+    .map(getTopic)
+    .filter((topic): topic is NonNullable<typeof topic> => Boolean(topic));
   const readPercent = topics.length ? completed.length / topics.length : 0;
 
   return (
@@ -42,11 +46,9 @@ export default function HomeScreen() {
 
       <View style={styles.hero}>
         <View style={styles.heroCopy}>
-          <Eyebrow>A QUIET READING COMPANION</Eyebrow>
+          <Eyebrow>{brand.ui.tagline.toUpperCase()}</Eyebrow>
           <Text style={[styles.heroTitle, { color: colors.text }]}>{bookMeta.title}</Text>
-          <Text style={[styles.heroBody, { color: colors.textSecondary }]}>
-            A calm place to read about the signs and realities of Qiyamat. Read complete topics, keep your place, and return whenever you are ready.
-          </Text>
+          <Text style={[styles.heroBody, { color: colors.textSecondary }]}>{brand.ui.homeDescription}</Text>
           <View style={styles.heroActions}>
             <AppButton onPress={() => router.push(`/read/${continueTopic?.id ?? 1}`)} style={styles.primaryAction}>
               {continueTopic ? 'Continue reading' : 'Start reading'}
@@ -131,9 +133,7 @@ export default function HomeScreen() {
       <View style={[styles.about, { borderTopColor: colors.border }]}>
         <Eyebrow>ABOUT THIS BOOK</Eyebrow>
         <Heading style={styles.aboutTitle}>{bookMeta.title}</Heading>
-        <BodyText style={styles.aboutBody}>
-          Written by {bookMeta.author}. The book is presented here as complete topics in a simple reading format, so you can read with focus without unnecessary interruptions.
-        </BodyText>
+        <BodyText style={styles.aboutBody}>{brand.ui.aboutDescription}</BodyText>
       </View>
     </Page>
   );

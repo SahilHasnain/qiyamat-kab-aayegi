@@ -1,0 +1,64 @@
+{
+  "id": "qiyamat-kab-aayegi",
+  "app": {
+    "name": "Qiyamat Kab Aayegi",
+    "slug": "qiyamat-kab-aayegi",
+    "scheme": "qiyamatkabaayegi",
+    "versionCode": 1,
+    "easProjectId": ""
+  },
+  "assets": {
+    "icon": "./brands/qiyamat-kab-aayegi/assets/images/icon.png",
+    "splash": "./brands/qiyamat-kab-aayegi/assets/images/splash-icon.png",
+    "adaptiveForeground": "./brands/qiyamat-kab-aayegi/assets/images/android-icon-foreground.png",
+    "adaptiveBackground": "./brands/qiyamat-kab-aayegi/assets/images/android-icon-background.png",
+    "adaptiveMonochrome": "./brands/qiyamat-kab-aayegi/assets/images/android-icon-monochrome.png",
+    "favicon": "./brands/qiyamat-kab-aayegi/assets/images/favicon.png"
+  },
+  "splash": {
+    "backgroundColor": "#208AEF",
+    "imageWidth": 76
+  },
+  "storageNamespace": "qiyamat",
+  "ui": {
+    "tagline": "A quiet reading companion",
+    "homeDescription": "A calm place to read about the signs and realities of Qiyamat. Read complete topics, keep your place, and return whenever you are ready.",
+    "aboutDescription": "Written by Allama Abdul Mustafa Aazmi. The book is presented here as complete topics in a simple reading format, so you can read with focus without unnecessary interruptions.",
+    "searchSuggestions": ["Qiyamat", "Jannat", "Dajjal", "Mehdi", "Hadees"],
+    "featuredTopicIds": [2, 15, 16, 62, 79]
+  },
+  "palette": {
+    "light": {
+      "text": "#28251E",
+      "background": "#FBF8F1",
+      "backgroundElement": "#FFFDF8",
+      "backgroundSelected": "#F2ECDF",
+      "backgroundMuted": "#F2ECDF",
+      "textSecondary": "#5F5A50",
+      "textTertiary": "#777266",
+      "border": "#E6DFD1",
+      "heroText": "#FBF8F1",
+      "heroMuted": "#D8D0C1"
+    },
+    "dark": {
+      "text": "#F3EEE4",
+      "background": "#1C1A16",
+      "backgroundElement": "#25231E",
+      "backgroundSelected": "#302D26",
+      "backgroundMuted": "#2A2722",
+      "textSecondary": "#D0C9BA",
+      "textTertiary": "#A8A195",
+      "border": "#3A3731",
+      "heroText": "#FBF8F1",
+      "heroMuted": "#D8D0C1"
+    },
+    "accent": "#A87532",
+    "accentStrong": "#805522",
+    "accentSoft": "#E8D6B5",
+    "inkGreen": "#495748",
+    "paper": "#EEE5D5",
+    "line": "#E6DFD1",
+    "danger": "#A24A3F",
+    "white": "#FFFFFF"
+  }
+}

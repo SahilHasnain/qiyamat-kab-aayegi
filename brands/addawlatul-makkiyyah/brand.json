@@ -1,0 +1,65 @@
+{
+  "id": "addawlatul-makkiyyah",
+  "app": {
+    "name": "Addawlatul Makkiyyah",
+    "slug": "addawlatul-makkiyyah",
+    "scheme": "addawlatulmakkiyyah",
+    "packageId": "com.makkiyyah",
+    "versionCode": 2,
+    "easProjectId": "c1f336e3-9b47-466a-9bd0-f57c6fd74a8b"
+  },
+  "assets": {
+    "icon": "./brands/addawlatul-makkiyyah/assets/images/icon.png",
+    "splash": "./brands/addawlatul-makkiyyah/assets/images/splash-icon.png",
+    "adaptiveForeground": "./brands/addawlatul-makkiyyah/assets/images/android-icon-foreground.png",
+    "adaptiveBackground": "./brands/addawlatul-makkiyyah/assets/images/android-icon-background.png",
+    "adaptiveMonochrome": "./brands/addawlatul-makkiyyah/assets/images/android-icon-monochrome.png",
+    "favicon": "./brands/addawlatul-makkiyyah/assets/images/favicon.png"
+  },
+  "splash": {
+    "backgroundColor": "#FCFAF5",
+    "imageWidth": 76
+  },
+  "storageNamespace": "addawlatul-makkiyyah",
+  "ui": {
+    "tagline": "The Beloved Messenger ﷺ in every detail",
+    "homeDescription": "Read Addawlatul Makkiyyah by Imam Ahmad Raza Khan in its Roman Urdu and English editions, one complete topic at a time.",
+    "aboutDescription": "Written by Imam Ahmad Raza Khan. The book is presented here as complete topics in a simple reading format, so you can read with focus without unnecessary interruptions.",
+    "searchSuggestions": ["Makkiyyah", "Rasool", "Huzoor", "Sahaba", "Madina"],
+    "featuredTopicIds": [2, 10, 20, 40, 70]
+  },
+  "palette": {
+    "light": {
+      "text": "#17130B",
+      "background": "#FCFAF5",
+      "backgroundElement": "#FFFFFF",
+      "backgroundSelected": "#F4EFE4",
+      "backgroundMuted": "#F4EFE4",
+      "textSecondary": "#665F52",
+      "textTertiary": "#8A8172",
+      "border": "#E6DCC9",
+      "heroText": "#FFFFFF",
+      "heroMuted": "#D8CCB5"
+    },
+    "dark": {
+      "text": "#FFFFFF",
+      "background": "#000000",
+      "backgroundElement": "#111111",
+      "backgroundSelected": "#1A1A1A",
+      "backgroundMuted": "#1A1A1A",
+      "textSecondary": "#A0A0A0",
+      "textTertiary": "#B0A89A",
+      "border": "#333333",
+      "heroText": "#FFFFFF",
+      "heroMuted": "#D8CCB5"
+    },
+    "accent": "#D4A24C",
+    "accentStrong": "#A4772F",
+    "accentSoft": "#F1E2C2",
+    "inkGreen": "#8A652B",
+    "paper": "#F4EFE4",
+    "line": "#E6DCC9",
+    "danger": "#B84D43",
+    "white": "#FFFFFF"
+  }
+}

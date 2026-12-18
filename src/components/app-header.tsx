@@ -4,9 +4,12 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Fonts, MaxContentWidth, Palette } from '@/constants/theme';
 import { useAppColors } from '@/components/ui';
+import { brand } from '@/lib/brand';
+import EditionPicker from '@/components/edition-picker';
 
 export default function AppHeader({ showSearch = true, subtle = false }: { showSearch?: boolean; subtle?: boolean }) {
   const colors = useAppColors();
+  const mark = brand.app.slug.charAt(0).toUpperCase();
 
   return (
     <View style={[styles.header, Platform.OS === 'web' && styles.sticky, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
@@ -17,13 +20,14 @@ export default function AppHeader({ showSearch = true, subtle = false }: { showS
           onPress={() => router.push('/')}
           style={({ pressed }) => [styles.brand, pressed && styles.pressed]}>
           <View style={[styles.mark, { borderColor: colors.border, backgroundColor: colors.backgroundElement }]}>
-            <Text style={[styles.markText, { color: Palette.accentStrong }]}>?</Text>
+            <Text style={[styles.markText, { color: Palette.accentStrong }]}>{mark}</Text>
           </View>
-          <Text style={[styles.brandText, { color: colors.text }]}>Qiyamat Kab Aayegi</Text>
+          <Text style={[styles.brandText, { color: colors.text }]}>{brand.app.name}</Text>
         </Pressable>
 
         <View style={styles.actions}>
-          {!subtle ? <Text style={[styles.note, { color: colors.textTertiary }]}>A quiet reading companion</Text> : null}
+          <EditionPicker />
+          {!subtle ? <Text style={[styles.note, { color: colors.textTertiary }]}>{brand.ui.tagline}</Text> : null}
           {showSearch ? (
             <Pressable
               accessibilityRole="button"

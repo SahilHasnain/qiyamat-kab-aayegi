@@ -1,8 +1,21 @@
 import type { BookMeta, BookTopic, SearchResult } from '@/lib/content-types';
+import type { BookData } from '@/data/book';
 import { bookData } from '@/data/book';
 
 export const bookMeta: BookMeta = bookData.meta as BookMeta;
 export const topics: readonly BookTopic[] = bookData.topics as unknown as readonly BookTopic[];
+
+export function getContent(data: BookData) {
+  const editionMeta = data.meta as BookMeta;
+  const editionTopics = data.topics as readonly BookTopic[];
+  return {
+    bookMeta: editionMeta,
+    topics: editionTopics,
+    getTopic: (topicNo: number) => editionTopics.find((topic) => topic.id === topicNo),
+    getTopicIndex: (topicNo: number) => editionTopics.findIndex((topic) => topic.id === topicNo),
+    searchBook: (rawQuery: string, limit = 60) => searchBook(rawQuery, limit, data),
+  };
+}
 
 export function getTopic(topicNo: number): BookTopic | undefined {
   return topics.find((topic) => topic.id === topicNo);
@@ -33,11 +46,11 @@ function makeSnippet(text: string, matchIndex: number, matchLength: number): str
   return `${prefix}${text.slice(start, end).replace(/\s+/g, ' ').trim()}${suffix}`;
 }
 
-export function searchBook(rawQuery: string, limit = 60): SearchResult[] {
+export function searchBook(rawQuery: string, limit = 60, data: BookData = bookData): SearchResult[] {
   const query = normalizeSearchText(rawQuery);
   if (!query) return [];
   const results: SearchResult[] = [];
-  for (const topic of topics) {
+  for (const topic of data.topics) {
     const haystack = normalizeSearchText(topic.text);
     const index = haystack.indexOf(query);
     if (index === -1) continue;

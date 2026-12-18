@@ -5,13 +5,16 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import AppHeader from '@/components/app-header';
 import { BodyText, Card, Eyebrow, Heading, Page, useAppColors } from '@/components/ui';
 import { Fonts, Palette } from '@/constants/theme';
-import { searchBook, topics, type SearchResult } from '@/lib/content';
+import { brand } from '@/lib/brand';
+import { type SearchResult } from '@/lib/content';
+import { useEdition } from '@/lib/edition';
 
 export default function SearchScreen() {
   const router = useRouter();
   const colors = useAppColors();
+  const { topics, searchBook } = useEdition();
   const [query, setQuery] = useState('');
-  const results = useMemo(() => searchBook(query), [query]);
+  const results = useMemo(() => searchBook(query), [query, searchBook]);
   const inputRef = useRef<TextInput>(null);
 
   useFocusEffect(
@@ -55,7 +58,13 @@ export default function SearchScreen() {
       ) : (
         <Card style={styles.hint}>
           <Eyebrow>SUGGESTIONS</Eyebrow>
-          <Text style={[styles.hintText, { color: colors.textSecondary }]}>Try "Qiyamat", "Jannat", "Dajjal", "Mehdi", or "Hadees".</Text>
+          <Text style={[styles.hintText, { color: colors.textSecondary }]}>
+            Try {brand.ui.searchSuggestions.map((suggestion, index) => (
+              <Text key={suggestion}>
+                {index > 0 ? (index === brand.ui.searchSuggestions.length - 1 ? ', or ' : ', ') : ''}&quot;{suggestion}&quot;
+              </Text>
+            ))}.
+          </Text>
         </Card>
       )}
     </Page>

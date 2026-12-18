@@ -1,4 +1,4 @@
-﻿import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -16,12 +16,13 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Eyebrow, Heading, useAppColors } from '@/components/ui';
 import { Fonts, MaxContentWidth, Palette, ReadingWidth } from '@/constants/theme';
-import { getTopic, topics } from '@/lib/content';
+import { useEdition } from '@/lib/edition';
 import { getBookmarks, saveProgress, toggleBookmark, type SavedBookmark } from '@/lib/storage';
 
 export default function ReaderScreen() {
   const router = useRouter();
   const colors = useAppColors();
+  const { bookMeta, getTopic, topics } = useEdition();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ topicId?: string }>();
   const requestedId = Number(params.topicId) || 1;
@@ -60,7 +61,8 @@ export default function ReaderScreen() {
 
   useEffect(() => {
     didInitialScroll.current = false;
-    setCurrentTopicId(requestedTopic.id);
+    const frame = requestAnimationFrame(() => setCurrentTopicId(requestedTopic.id));
+    return () => cancelAnimationFrame(frame);
   }, [requestedTopic.id]);
 
   const clampRatio = (value: number) => Math.min(1, Math.max(0, value));
@@ -98,31 +100,31 @@ export default function ReaderScreen() {
     }
   }, []);
 
-  const progressPanResponder = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: () => true,
-        onStartShouldSetPanResponderCapture: () => true,
-        onMoveShouldSetPanResponderCapture: () => true,
-        onPanResponderGrant: (event) => {
-          isSeekingRef.current = true;
-          const ratio = getSeekRatio(event);
-          if (ratio != null) seekToRatio(ratio);
-        },
-        onPanResponderMove: (event) => {
-          const ratio = getSeekRatio(event);
-          if (ratio != null) seekToRatio(ratio);
-        },
-        onPanResponderRelease: () => {
-          isSeekingRef.current = false;
-        },
-        onPanResponderTerminate: () => {
-          isSeekingRef.current = false;
-        },
-      }),
-    [getSeekRatio, seekToRatio]
-  );
+  const progressPanResponder = useMemo(() => {
+    // The responder callbacks only touch refs inside gesture events, not during render.
+    // eslint-disable-next-line react-hooks/refs
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onStartShouldSetPanResponderCapture: () => true,
+      onMoveShouldSetPanResponderCapture: () => true,
+      onPanResponderGrant: (event) => {
+        isSeekingRef.current = true;
+        const ratio = getSeekRatio(event);
+        if (ratio != null) seekToRatio(ratio);
+      },
+      onPanResponderMove: (event) => {
+        const ratio = getSeekRatio(event);
+        if (ratio != null) seekToRatio(ratio);
+      },
+      onPanResponderRelease: () => {
+        isSeekingRef.current = false;
+      },
+      onPanResponderTerminate: () => {
+        isSeekingRef.current = false;
+      },
+    });
+  }, [getSeekRatio, seekToRatio]);
 
   const scrollToTopic = useCallback((topicId: number, animated = true) => {
     const y = offsets.current[topicId];
@@ -178,7 +180,7 @@ export default function ReaderScreen() {
             <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={20} tintColor={colors.text} />
           </Pressable>
           <View style={styles.topTitle}>
-            <Text style={[styles.topBook, { color: colors.textTertiary }]} numberOfLines={1}>QIYAMAT KAB AAYEGI</Text>
+            <Text style={[styles.topBook, { color: colors.textTertiary }]} numberOfLines={1}>{bookMeta.title.toUpperCase()}</Text>
             <Text style={[styles.topSection, { color: colors.text }]} numberOfLines={1}>{currentTopic.title}</Text>
           </View>
         </View>
@@ -201,8 +203,8 @@ export default function ReaderScreen() {
         scrollEventThrottle={32}>
         <View style={styles.article}>
           <Eyebrow>COMPLETE BOOK</Eyebrow>
-          <Text style={[styles.title, { color: colors.text }]}>Qiyamat Kab Aayegi</Text>
-          <Text style={[styles.byline, { color: colors.textTertiary }]}>Allama Abdul Mustafa Aazmi · Roman Urdu</Text>
+          <Text style={[styles.title, { color: colors.text }]}>{bookMeta.title}</Text>
+          <Text style={[styles.byline, { color: colors.textTertiary }]}>{bookMeta.author} · {bookMeta.language}</Text>
 
           <Text style={[styles.hint, { color: colors.textTertiary }]}>
             Read continuously. Use Topics below to jump to any part.
