@@ -7,6 +7,7 @@ import { bookData as ikhteyarateData } from '../../brands/ikhteyarate-mustafa/co
 import { bookData as ikhteyarateHindiData } from '../../brands/ikhteyarate-mustafa/content/ikhteyarate-mustafa-hindi';
 import { bookData as ikhteyarateEnglishData } from '../../brands/ikhteyarate-mustafa/content/ikhteyarate-mustafa-english';
 import { bookData as qiyamatData } from '../../brands/qiyamat-kab-aayegi/content/book';
+import { bookData as qiyamatHindiData } from '../../brands/qiyamat-kab-aayegi/content/qiyamat-kab-aayegi-hindi';
 
 export type BookData = {
   meta: BookMeta;
@@ -37,7 +38,10 @@ const editionCatalog: Record<string, readonly BookEdition[]> = {
     { ...ikhteyarateHindiData, id: 'ikhteyarate-mustafa-hindi' },
     { ...ikhteyarateEnglishData, id: 'ikhteyarate-mustafa-english' },
   ],
-  'qiyamat-kab-aayegi': [{ ...qiyamatData, id: 'qiyamat-kab-aayegi-roman-urdu' }],
+  'qiyamat-kab-aayegi': [
+    { ...qiyamatData, id: 'qiyamat-kab-aayegi-roman-urdu' },
+    { ...qiyamatHindiData, id: 'qiyamat-kab-aayegi-hindi' },
+  ],
 };
 
 export const editions: readonly BookEdition[] =

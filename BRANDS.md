@@ -6,7 +6,7 @@ The app uses one shared codebase and one shared reader UI. A brand is selected a
 
 | ID | App name | Android package | EAS project ID | Editions |
 | --- | --- | --- | --- | --- |
-| `qiyamat-kab-aayegi` | Qiyamat Kab Aayegi | _unset (set before EAS build)_ | _unset_ | Roman Urdu |
+| `qiyamat-kab-aayegi` | Qiyamat Kab Aayegi | _unset (set before EAS build)_ | _unset_ | Roman Urdu, Hindi |
 | `addawlatul-makkiyyah` | Addawlatul Makkiyyah | `com.makkiyyah` | `c1f336e3-9b47-466a-9bd0-f57c6fd74a8b` | Roman Urdu, English |
 | `ikhteyarate-mustafa` | The Power of Al-Mustafa | `com.mustafa` | `f9b25a72-433c-4116-ba92-c1b451703d19` | Roman Urdu, Hindi, English |
 

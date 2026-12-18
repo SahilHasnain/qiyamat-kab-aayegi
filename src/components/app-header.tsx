@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { Fonts, MaxContentWidth, Palette } from '@/constants/theme';
 import { useAppColors } from '@/components/ui';
@@ -9,6 +9,8 @@ import EditionPicker from '@/components/edition-picker';
 
 export default function AppHeader({ showSearch = true, subtle = false }: { showSearch?: boolean; subtle?: boolean }) {
   const colors = useAppColors();
+  const { width } = useWindowDimensions();
+  const compact = width < 620;
   const mark = brand.app.slug.charAt(0).toUpperCase();
 
   return (
@@ -22,12 +24,11 @@ export default function AppHeader({ showSearch = true, subtle = false }: { showS
           <View style={[styles.mark, { borderColor: colors.border, backgroundColor: colors.backgroundElement }]}>
             <Text style={[styles.markText, { color: Palette.accentStrong }]}>{mark}</Text>
           </View>
-          <Text style={[styles.brandText, { color: colors.text }]}>{brand.app.name}</Text>
         </Pressable>
 
         <View style={styles.actions}>
           <EditionPicker />
-          {!subtle ? <Text style={[styles.note, { color: colors.textTertiary }]}>{brand.ui.tagline}</Text> : null}
+          {!subtle && !compact ? <Text style={[styles.note, { color: colors.textTertiary }]}>{brand.ui.tagline}</Text> : null}
           {showSearch ? (
             <Pressable
               accessibilityRole="button"
@@ -50,7 +51,7 @@ const styles = StyleSheet.create({
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
   mark: { width: 34, height: 34, borderRadius: 6, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   markText: { fontSize: 18, fontFamily: Fonts.serif, marginTop: -2 },
-  brandText: { fontFamily: Fonts.serif, fontSize: 21, fontWeight: '400' },
+  brandText: { fontFamily: Fonts.serif, fontSize: 21, fontWeight: '400', flexShrink: 1, minWidth: 0 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   note: { fontSize: 11, letterSpacing: 0.2, display: 'flex' as never },
   iconButton: { width: 38, height: 38, borderRadius: 6, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

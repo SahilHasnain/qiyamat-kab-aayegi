@@ -15,6 +15,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Eyebrow, Heading, useAppColors } from '@/components/ui';
+import MarkdownText from '@/components/markdown-text';
 import { Fonts, MaxContentWidth, Palette, ReadingWidth } from '@/constants/theme';
 import { useEdition } from '@/lib/edition';
 import { getBookmarks, saveProgress, toggleBookmark, type SavedBookmark } from '@/lib/storage';
@@ -217,9 +218,7 @@ export default function ReaderScreen() {
               </View>
               <Text style={[styles.topicNum, { color: Palette.accentStrong }]}>TOPIC {topic.id} OF {topics.length}</Text>
               <Text style={[styles.topicTitle, { color: colors.text }]}>{topic.title}</Text>
-              <Text style={[styles.body, { color: colors.text, fontSize, lineHeight: Math.round(fontSize * 1.85) }]}>
-                {topic.text}
-              </Text>
+              <MarkdownText text={topic.text} color={colors.text} fontSize={fontSize} lineHeight={Math.round(fontSize * 1.85)} />
               {index === topics.length - 1 ? <Text style={[styles.endMark, { color: colors.textTertiary }]}>End of book</Text> : null}
             </View>
           ))}

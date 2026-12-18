@@ -1,6 +1,5 @@
 import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from 'react-native';
+import { StatusBar, useColorScheme } from 'react-native';
 
 import { Colors } from '@/constants/theme';
 import { EditionProvider } from '@/lib/edition';
@@ -11,7 +10,11 @@ export default function RootLayout() {
 
   return (
     <EditionProvider>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <StatusBar
+        barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+        translucent={false}
+      />
       <Stack
         screenOptions={{
           headerShown: false,

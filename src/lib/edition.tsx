@@ -32,8 +32,28 @@ export function EditionProvider({ children }: PropsWithChildren) {
 
   const value = useMemo(() => {
     if (!edition) throw new Error('No book edition is configured for this brand');
+    const content = getContent(edition);
+    const romanEdition = edition.meta.language === 'Hindi'
+      ? editions.find((item) => item.meta.language === 'Roman Urdu')
+      : undefined;
+    const searchContent = romanEdition ? getContent(romanEdition) : content;
+
     return {
-      ...getContent(edition),
+      ...content,
+      // Hindi editions use the Roman Urdu catalog as the search index. This
+      // keeps the search input/query in Roman Urdu while opening the matching
+      // topic in the currently selected Hindi edition.
+      searchBook: (query: string, limit = 60) => {
+        const results = searchContent.searchBook(query, limit);
+        if (!romanEdition) return results;
+
+        return results.map((result) => {
+          const target = edition.topics.find((topic) =>
+            topic.sourceSectionNos.some((sectionNo) => result.topic.sourceSectionNos.includes(sectionNo))
+          );
+          return target ? { ...result, topic: target } : result;
+        });
+      },
       editions,
       edition,
       setEdition: (editionId: string) => {

@@ -30,7 +30,13 @@ export function getTopicLabel(topic: BookTopic): string {
 }
 
 export function getTopicSummary(topic: BookTopic, maxLength = 160): string {
-  const clean = topic.text.replace(/\s+/g, ' ').trim();
+  const clean = topic.text
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/\*\*|__|`/g, '')
+    .replace(/^>\s?/gm, '')
+    .replace(/^[-*+]\s+/gm, '• ')
+    .replace(/\s+/g, ' ')
+    .trim();
   return clean.length > maxLength ? `${clean.slice(0, maxLength).trimEnd()}...` : clean;
 }
 
