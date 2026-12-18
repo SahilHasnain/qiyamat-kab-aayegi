@@ -17,23 +17,12 @@ const assertAsset = (assetPath, label) => {
   return assetPath;
 };
 
-const appIcon = assertAsset(`${assetRoot}/images/icon.png`, 'app icon');
-const splashIcon = assertAsset(`${assetRoot}/images/splash-icon.png`, 'splash icon');
-const adaptiveForeground = assertAsset(
-  `${assetRoot}/images/android-icon-foreground.png`,
-  'adaptive icon foreground',
-);
-const adaptiveBackground = assertAsset(
-  `${assetRoot}/images/android-icon-background.png`,
-  'adaptive icon background',
-);
-const adaptiveMonochrome = assertAsset(
-  `${assetRoot}/images/android-icon-monochrome.png`,
-  'adaptive icon monochrome',
-);
-const favicon = fs.existsSync(path.join(__dirname, `${assetRoot}/images/favicon.png`))
-  ? `${assetRoot}/images/favicon.png`
-  : appIcon;
+const appIcon = assertAsset(brand.assets.icon, 'app icon');
+const splashIcon = assertAsset(brand.assets.icon, 'splash icon');
+const adaptiveForeground = assertAsset(brand.assets.icon, 'adaptive icon foreground');
+const adaptiveBackground = assertAsset(brand.assets.icon, 'adaptive icon background');
+const adaptiveMonochrome = assertAsset(brand.assets.icon, 'adaptive icon monochrome');
+const favicon = assertAsset(brand.assets.icon, 'favicon');
 const iosIcon = fs.existsSync(path.join(__dirname, `${assetRoot}/expo.icon/icon.json`))
   ? `${assetRoot}/expo.icon`
   : undefined;

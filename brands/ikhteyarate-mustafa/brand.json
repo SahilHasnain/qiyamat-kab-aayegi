@@ -10,11 +10,11 @@
   },
   "assets": {
     "icon": "./brands/ikhteyarate-mustafa/assets/images/icon.png",
-    "splash": "./brands/ikhteyarate-mustafa/assets/images/splash-icon.png",
-    "adaptiveForeground": "./brands/ikhteyarate-mustafa/assets/images/android-icon-foreground.png",
-    "adaptiveBackground": "./brands/ikhteyarate-mustafa/assets/images/android-icon-background.png",
-    "adaptiveMonochrome": "./brands/ikhteyarate-mustafa/assets/images/android-icon-monochrome.png",
-    "favicon": "./brands/ikhteyarate-mustafa/assets/images/favicon.png"
+    "splash": "./brands/ikhteyarate-mustafa/assets/images/icon.png",
+    "adaptiveForeground": "./brands/ikhteyarate-mustafa/assets/images/icon.png",
+    "adaptiveBackground": "./brands/ikhteyarate-mustafa/assets/images/icon.png",
+    "adaptiveMonochrome": "./brands/ikhteyarate-mustafa/assets/images/icon.png",
+    "favicon": "./brands/ikhteyarate-mustafa/assets/images/icon.png"
   },
   "splash": {
     "backgroundColor": "#FCFAF5",
@@ -25,8 +25,20 @@
     "tagline": "Choices that shape a life of Deen",
     "homeDescription": "Read Ikhteyarate Mustafa by Imran Raza Attari in its Roman Urdu, Urdu, and English editions, one complete topic at a time.",
     "aboutDescription": "Written by Imran Raza Attari. The book is presented here as complete topics in a simple reading format, so you can read with focus without unnecessary interruptions.",
-    "searchSuggestions": ["Mustafa", "Ikhteyar", "Seerat", "Sahaba", "Deen"],
-    "featuredTopicIds": [2, 5, 8, 11, 14]
+    "searchSuggestions": [
+      "Mustafa",
+      "Ikhteyar",
+      "Seerat",
+      "Sahaba",
+      "Deen"
+    ],
+    "featuredTopicIds": [
+      2,
+      5,
+      8,
+      11,
+      14
+    ]
   },
   "palette": {
     "light": {

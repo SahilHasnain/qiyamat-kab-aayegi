@@ -10,11 +10,11 @@
   },
   "assets": {
     "icon": "./brands/addawlatul-makkiyyah/assets/images/icon.png",
-    "splash": "./brands/addawlatul-makkiyyah/assets/images/splash-icon.png",
-    "adaptiveForeground": "./brands/addawlatul-makkiyyah/assets/images/android-icon-foreground.png",
-    "adaptiveBackground": "./brands/addawlatul-makkiyyah/assets/images/android-icon-background.png",
-    "adaptiveMonochrome": "./brands/addawlatul-makkiyyah/assets/images/android-icon-monochrome.png",
-    "favicon": "./brands/addawlatul-makkiyyah/assets/images/favicon.png"
+    "splash": "./brands/addawlatul-makkiyyah/assets/images/icon.png",
+    "adaptiveForeground": "./brands/addawlatul-makkiyyah/assets/images/icon.png",
+    "adaptiveBackground": "./brands/addawlatul-makkiyyah/assets/images/icon.png",
+    "adaptiveMonochrome": "./brands/addawlatul-makkiyyah/assets/images/icon.png",
+    "favicon": "./brands/addawlatul-makkiyyah/assets/images/icon.png"
   },
   "splash": {
     "backgroundColor": "#FCFAF5",
@@ -25,8 +25,20 @@
     "tagline": "The Beloved Messenger ﷺ in every detail",
     "homeDescription": "Read Addawlatul Makkiyyah by Imam Ahmad Raza Khan in its Roman Urdu and English editions, one complete topic at a time.",
     "aboutDescription": "Written by Imam Ahmad Raza Khan. The book is presented here as complete topics in a simple reading format, so you can read with focus without unnecessary interruptions.",
-    "searchSuggestions": ["Makkiyyah", "Rasool", "Huzoor", "Sahaba", "Madina"],
-    "featuredTopicIds": [2, 10, 20, 40, 70]
+    "searchSuggestions": [
+      "Makkiyyah",
+      "Rasool",
+      "Huzoor",
+      "Sahaba",
+      "Madina"
+    ],
+    "featuredTopicIds": [
+      2,
+      10,
+      20,
+      40,
+      70
+    ]
   },
   "palette": {
     "light": {

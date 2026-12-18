@@ -9,11 +9,11 @@
   },
   "assets": {
     "icon": "./brands/qiyamat-kab-aayegi/assets/images/icon.png",
-    "splash": "./brands/qiyamat-kab-aayegi/assets/images/splash-icon.png",
-    "adaptiveForeground": "./brands/qiyamat-kab-aayegi/assets/images/android-icon-foreground.png",
-    "adaptiveBackground": "./brands/qiyamat-kab-aayegi/assets/images/android-icon-background.png",
-    "adaptiveMonochrome": "./brands/qiyamat-kab-aayegi/assets/images/android-icon-monochrome.png",
-    "favicon": "./brands/qiyamat-kab-aayegi/assets/images/favicon.png"
+    "splash": "./brands/qiyamat-kab-aayegi/assets/images/icon.png",
+    "adaptiveForeground": "./brands/qiyamat-kab-aayegi/assets/images/icon.png",
+    "adaptiveBackground": "./brands/qiyamat-kab-aayegi/assets/images/icon.png",
+    "adaptiveMonochrome": "./brands/qiyamat-kab-aayegi/assets/images/icon.png",
+    "favicon": "./brands/qiyamat-kab-aayegi/assets/images/icon.png"
   },
   "splash": {
     "backgroundColor": "#208AEF",
@@ -24,8 +24,20 @@
     "tagline": "A quiet reading companion",
     "homeDescription": "A calm place to read about the signs and realities of Qiyamat. Read complete topics, keep your place, and return whenever you are ready.",
     "aboutDescription": "Written by Allama Abdul Mustafa Aazmi. The book is presented here as complete topics in a simple reading format, so you can read with focus without unnecessary interruptions.",
-    "searchSuggestions": ["Qiyamat", "Jannat", "Dajjal", "Mehdi", "Hadees"],
-    "featuredTopicIds": [2, 15, 16, 62, 79]
+    "searchSuggestions": [
+      "Qiyamat",
+      "Jannat",
+      "Dajjal",
+      "Mehdi",
+      "Hadees"
+    ],
+    "featuredTopicIds": [
+      2,
+      15,
+      16,
+      62,
+      79
+    ]
   },
   "palette": {
     "light": {

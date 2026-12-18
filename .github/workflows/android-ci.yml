@@ -158,6 +158,8 @@ jobs:
     environment: ${{ matrix.project_id }}
     env:
       PROJECT_ID: ${{ matrix.project_id }}
+      APP_PROJECT_ID: ${{ matrix.project_id }}
+      EXPO_PUBLIC_PROJECT_ID: ${{ matrix.project_id }}
       BUILD_TARGET: ${{ github.event.inputs.build_target || 'debug-apk' }}
       DEPLOY_TO_PLAY: ${{ github.event.inputs.deploy_to_play || 'false' }}
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
