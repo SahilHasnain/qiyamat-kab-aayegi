@@ -1,9 +1,9 @@
 import type { BookMeta, BookTopic } from '@/lib/content-types';
 import { projectId } from '@/lib/brand';
 
-import { bookData as addawlatulData } from '../../brands/addawlatul-makkiyyah/content/book';
+import { bookData as addawlatulRomanUrduData } from '../../brands/addawlatul-makkiyyah/content/addawlatul-roman-urdu';
 import { bookData as addawlatulEnglishData } from '../../brands/addawlatul-makkiyyah/content/addawlatul-english';
-import { bookData as ikhteyarateData } from '../../brands/ikhteyarate-mustafa/content/book';
+import { bookData as ikhteyarateRomanUrduData } from '../../brands/ikhteyarate-mustafa/content/ikhteyarate-mustafa-roman-urdu';
 import { bookData as ikhteyarateHindiData } from '../../brands/ikhteyarate-mustafa/content/ikhteyarate-mustafa-hindi';
 import { bookData as ikhteyarateEnglishData } from '../../brands/ikhteyarate-mustafa/content/ikhteyarate-mustafa-english';
 import { bookData as qiyamatData } from '../../brands/qiyamat-kab-aayegi/content/book';
@@ -19,8 +19,8 @@ export type BookEdition = BookData & {
 };
 
 const catalog: Record<string, BookData> = {
-  'addawlatul-makkiyyah': addawlatulData as BookData,
-  'ikhteyarate-mustafa': ikhteyarateData as BookData,
+  'addawlatul-makkiyyah': addawlatulRomanUrduData as BookData,
+  'ikhteyarate-mustafa': ikhteyarateRomanUrduData as BookData,
   'qiyamat-kab-aayegi': qiyamatData as BookData,
 };
 
@@ -30,13 +30,28 @@ const defaultBookData = catalog[projectId] ?? catalog['qiyamat-kab-aayegi'];
 // edition keeps its own language, progress, bookmarks, and reading catalog.
 const editionCatalog: Record<string, readonly BookEdition[]> = {
   'addawlatul-makkiyyah': [
-    { ...addawlatulData, id: 'addawlatul-makkiyyah-roman-urdu' },
+    {
+      ...addawlatulRomanUrduData,
+      id: 'addawlatul-makkiyyah-roman-urdu',
+    },
     { ...addawlatulEnglishData, id: 'addawlatul-makkiyyah-english' },
   ],
   'ikhteyarate-mustafa': [
-    { ...ikhteyarateData, id: 'ikhteyarate-mustafa-roman-urdu' },
-    { ...ikhteyarateHindiData, id: 'ikhteyarate-mustafa-hindi' },
-    { ...ikhteyarateEnglishData, id: 'ikhteyarate-mustafa-english' },
+    {
+      ...ikhteyarateRomanUrduData,
+      meta: { ...ikhteyarateRomanUrduData.meta, title: 'The Power of Al-Mustafa' },
+      id: 'ikhteyarate-mustafa-roman-urdu',
+    },
+    {
+      ...ikhteyarateHindiData,
+      meta: { ...ikhteyarateHindiData.meta, title: 'The Power of Al-Mustafa' },
+      id: 'ikhteyarate-mustafa-hindi',
+    },
+    {
+      ...ikhteyarateEnglishData,
+      meta: { ...ikhteyarateEnglishData.meta, title: 'The Power of Al-Mustafa' },
+      id: 'ikhteyarate-mustafa-english',
+    },
   ],
   'qiyamat-kab-aayegi': [
     { ...qiyamatData, id: 'qiyamat-kab-aayegi-roman-urdu' },

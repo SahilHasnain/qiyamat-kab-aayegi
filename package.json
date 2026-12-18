@@ -36,9 +36,9 @@
   },
   "scripts": {
     "start": "node scripts/project.js start",
-    "start:qiyamat-kab-aayegi": "node scripts/project.js start qiyamat-kab-aayegi",
-    "start:addawlatul-makkiyyah": "node scripts/project.js start addawlatul-makkiyyah",
-    "start:ikhteyarate-mustafa": "node scripts/project.js start ikhteyarate-mustafa",
+    "qk": "node scripts/project.js start qiyamat-kab-aayegi",
+    "am": "node scripts/project.js start addawlatul-makkiyyah",
+    "im": "node scripts/project.js start ikhteyarate-mustafa",
     "android": "node scripts/project.js start --android",
     "ios": "node scripts/project.js start --ios",
     "web": "node scripts/project.js start --web",

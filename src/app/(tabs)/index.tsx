@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import AppHeader from '@/components/app-header';
 import { AppButton, BodyText, Card, Eyebrow, Heading, Page, ProgressTrack, useAppColors } from '@/components/ui';
@@ -41,8 +41,12 @@ export default function HomeScreen() {
   const readPercent = topics.length ? completed.length / topics.length : 0;
 
   return (
-    <Page contentStyle={styles.page}>
+    <Page scroll={false} contentStyle={styles.pageShell}>
       <AppHeader />
+      <ScrollView
+        style={styles.homeScroll}
+        contentContainerStyle={styles.page}
+        showsVerticalScrollIndicator={false}>
 
       <View style={styles.hero}>
         <View style={styles.heroCopy}>
@@ -135,11 +139,14 @@ export default function HomeScreen() {
         <Heading style={styles.aboutTitle}>{bookMeta.title}</Heading>
         <BodyText style={styles.aboutBody}>{brand.ui.aboutDescription}</BodyText>
       </View>
+      </ScrollView>
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
+  pageShell: { flex: 1, gap: 0, paddingBottom: 0 },
+  homeScroll: { flex: 1 },
   page: { gap: 28, paddingBottom: 40 },
   hero: { flexDirection: 'row', flexWrap: 'wrap', gap: 28, paddingTop: 10, alignItems: 'stretch' },
   heroCopy: { flex: 1, minWidth: 280, gap: 14, paddingVertical: 8 },

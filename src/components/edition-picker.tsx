@@ -46,10 +46,9 @@ export default function EditionPicker() {
                     { borderColor: colors.border },
                     selected && { backgroundColor: Palette.accentSoft },
                   ]}>
-                  <View style={styles.optionCopy}>
-                    <Text style={[styles.optionTitle, { color: colors.text }]}>{item.meta.language}</Text>
-                    <Text style={[styles.optionSubtitle, { color: colors.textSecondary }]}>{item.meta.title}</Text>
-                  </View>
+                <View style={styles.optionCopy}>
+                  <Text style={[styles.optionTitle, { color: colors.text }]}>{item.meta.language}</Text>
+                </View>
                   {selected ? <Text style={{ color: Palette.accentStrong }}>Selected</Text> : null}
                 </Pressable>
               );
@@ -71,6 +70,5 @@ const styles = StyleSheet.create({
   option: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderWidth: 1, borderRadius: 6, padding: 12 },
   optionCopy: { flex: 1, gap: 3 },
   optionTitle: { fontSize: 15, fontWeight: '700' },
-  optionSubtitle: { fontSize: 12 },
   pressed: { opacity: 0.7 },
 });

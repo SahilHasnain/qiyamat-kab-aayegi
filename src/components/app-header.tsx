@@ -1,18 +1,22 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ImageSourcePropType } from 'react-native';
 
-import { Fonts, MaxContentWidth, Palette } from '@/constants/theme';
+import { Fonts, MaxContentWidth } from '@/constants/theme';
 import { useAppColors } from '@/components/ui';
 import { brand } from '@/lib/brand';
 import EditionPicker from '@/components/edition-picker';
+
+const brandIcons: Record<string, ImageSourcePropType> = {
+  'addawlatul-makkiyyah': require('../../brands/addawlatul-makkiyyah/assets/images/icon.png'),
+  'ikhteyarate-mustafa': require('../../brands/ikhteyarate-mustafa/assets/images/icon.png'),
+  'qiyamat-kab-aayegi': require('../../brands/qiyamat-kab-aayegi/assets/images/icon.png'),
+};
 
 export default function AppHeader({ showSearch = true, subtle = false }: { showSearch?: boolean; subtle?: boolean }) {
   const colors = useAppColors();
   const { width } = useWindowDimensions();
   const compact = width < 620;
-  const mark = brand.app.slug.charAt(0).toUpperCase();
-
   return (
     <View style={[styles.header, Platform.OS === 'web' && styles.sticky, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
       <View style={[styles.inner, { maxWidth: MaxContentWidth }]}>
@@ -21,9 +25,7 @@ export default function AppHeader({ showSearch = true, subtle = false }: { showS
           accessibilityLabel="Go to home"
           onPress={() => router.push('/')}
           style={({ pressed }) => [styles.brand, pressed && styles.pressed]}>
-          <View style={[styles.mark, { borderColor: colors.border, backgroundColor: colors.backgroundElement }]}>
-            <Text style={[styles.markText, { color: Palette.accentStrong }]}>{mark}</Text>
-          </View>
+          <Image source={brandIcons[brand.id]} style={styles.mark} resizeMode="contain" />
         </Pressable>
 
         <View style={styles.actions}>

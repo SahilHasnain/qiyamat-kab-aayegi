@@ -60,26 +60,30 @@ export default function ContentsScreen() {
   return (
     <Page scroll={false} contentStyle={styles.page}>
       <AppHeader />
-      <View style={[styles.intro, { maxWidth: MaxContentWidth }]}>
-        <Eyebrow>TOPICS</Eyebrow>
-        <Heading style={styles.heading}>A clear path through the book</Heading>
-        <BodyText style={styles.lead}>{topics.length} complete topics. Open any topic and read it from start to finish.</BodyText>
-        <View style={[styles.searchWrap, { borderColor: colors.border, backgroundColor: colors.backgroundElement }]}>
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Find a topic"
-            placeholderTextColor={colors.textTertiary}
-            style={[styles.input, { color: colors.text }]}
-          />
-        </View>
-        <Text style={[styles.count, { color: colors.textTertiary }]}>{filtered.length} {filtered.length === 1 ? 'topic' : 'topics'}</Text>
-      </View>
-
       <FlatList
+        style={styles.flexList}
         data={filtered}
         keyExtractor={(item) => String(item.id)}
         renderItem={renderItem}
+        ListHeaderComponent={
+          <View style={[styles.intro, { maxWidth: MaxContentWidth }]}>
+            <Eyebrow>TOPICS</Eyebrow>
+            <Heading style={styles.heading}>A clear path through the book</Heading>
+            <BodyText style={styles.lead}>{topics.length} complete topics. Open any topic and read it from start to finish.</BodyText>
+            <View style={[styles.searchWrap, { borderColor: colors.border, backgroundColor: colors.backgroundElement }]}>
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Find a topic"
+                placeholderTextColor={colors.textTertiary}
+                style={[styles.input, { color: colors.text }]}
+              />
+            </View>
+            <Text style={[styles.count, { color: colors.textTertiary }]}>
+              {filtered.length} {filtered.length === 1 ? 'topic' : 'topics'}
+            </Text>
+          </View>
+        }
         contentContainerStyle={[styles.list, { borderColor: colors.border, backgroundColor: colors.backgroundElement }]}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={<View style={styles.empty}><BodyText>No topic found.</BodyText></View>}
@@ -90,6 +94,7 @@ export default function ContentsScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, gap: 0, paddingBottom: 0 },
+  flexList: { flex: 1 },
   intro: { gap: 8, paddingBottom: 14, width: '100%', alignSelf: 'center' },
   heading: { fontSize: 38, lineHeight: 44 },
   lead: { maxWidth: 620 },
