@@ -5,6 +5,7 @@
     "slug": "qiyamat-kab-aayegi",
     "scheme": "qiyamatkabaayegi",
     "versionCode": 1,
+    "packageId": "com.qiyamat",
     "easProjectId": ""
   },
   "assets": {
