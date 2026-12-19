@@ -1,7 +1,8 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  FlatList,
   Modal,
   PanResponder,
   Pressable,
@@ -20,6 +21,9 @@ import { Fonts, MaxContentWidth, Palette, ReadingWidth } from '@/constants/theme
 import { useEdition } from '@/lib/edition';
 import { getBookmarks, saveProgress, toggleBookmark, type SavedBookmark } from '@/lib/storage';
 
+const READER_WINDOW_SIZE = 4;
+const LOAD_THRESHOLD = 600;
+
 export default function ReaderScreen() {
   const router = useRouter();
   const colors = useAppColors();
@@ -28,22 +32,52 @@ export default function ReaderScreen() {
   const params = useLocalSearchParams<{ topicId?: string }>();
   const requestedId = Number(params.topicId) || 1;
   const requestedTopic = getTopic(requestedId) ?? topics[0];
+  const topicIndexById = useMemo(
+    () => new Map(topics.map((topic, index) => [topic.id, index] as const)),
+    [topics]
+  );
 
+  const initialIndex = topicIndexById.get(requestedTopic.id) ?? 0;
   const scrollRef = useRef<ScrollView>(null);
-  const offsets = useRef<Record<number, number>>({});
-  const didInitialScroll = useRef(false);
+  const didSetInitialRouteRef = useRef(false);
 
   const progressTrackRef = useRef<View | null>(null);
   const progressTrackWidthRef = useRef(0);
   const progressTrackXRef = useRef(0);
-  const scrollMetricsRef = useRef({ contentHeight: 0, layoutHeight: 0 });
+  const scrollMetricsRef = useRef({ y: 0, contentHeight: 0, layoutHeight: 0 });
+  const loadingRef = useRef(false);
   const isSeekingRef = useRef(false);
+  const itemHeightsRef = useRef(new Map<number, number>());
+  const itemTopsRef = useRef(new Map<number, number>());
+  const prependRef = useRef<{ start: number; end: number; previousY: number; received: Set<number> } | null>(null);
+  const resetRef = useRef<number | null>(null);
 
   const [bookmarks, setBookmarks] = useState<SavedBookmark[]>([]);
   const [fontSize, setFontSize] = useState(17);
   const [tocOpen, setTocOpen] = useState(false);
   const [currentTopicId, setCurrentTopicId] = useState(requestedTopic.id);
   const [scrollRatio, setScrollRatio] = useState(0);
+  const [windowStart, setWindowStart] = useState(initialIndex);
+  const [windowEnd, setWindowEnd] = useState(Math.min(topics.length, initialIndex + READER_WINDOW_SIZE));
+  const [listVisible, setListVisible] = useState(true);
+  const currentTopicIdRef = useRef(currentTopicId);
+
+  const charMap = useMemo(
+    () =>
+      topics.reduce<{ offsets: number[]; total: number }>(
+        (acc, topic) => {
+          acc.offsets.push(acc.total);
+          acc.total += Math.max(1, topic.text.length);
+          return acc;
+        },
+        { offsets: [], total: 0 }
+      ),
+    [topics]
+  );
+
+  useEffect(() => {
+    currentTopicIdRef.current = currentTopicId;
+  }, [currentTopicId]);
 
   const currentTopic = getTopic(currentTopicId) ?? requestedTopic;
   const isSaved = useMemo(() => bookmarks.some((item) => item.id === String(currentTopicId)), [bookmarks, currentTopicId]);
@@ -59,12 +93,6 @@ export default function ReaderScreen() {
       };
     }, [])
   );
-
-  useEffect(() => {
-    didInitialScroll.current = false;
-    const frame = requestAnimationFrame(() => setCurrentTopicId(requestedTopic.id));
-    return () => cancelAnimationFrame(frame);
-  }, [requestedTopic.id]);
 
   const clampRatio = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -90,16 +118,46 @@ export default function ReaderScreen() {
     return clampRatio(relativeX / width);
   }, []);
 
-  const seekToRatio = useCallback((ratio: number) => {
-    const clamped = clampRatio(ratio);
-    const { contentHeight, layoutHeight } = scrollMetricsRef.current;
-    const maxScroll = Math.max(0, contentHeight - layoutHeight);
+  const jumpToIndex = useCallback(
+    (index: number) => {
+      const target = Math.min(Math.max(0, index), Math.max(0, topics.length - 1));
+      itemHeightsRef.current.clear();
+      itemTopsRef.current.clear();
+      prependRef.current = null;
+      resetRef.current = target;
+      setListVisible(false);
+      setWindowStart(target);
+      setWindowEnd(Math.min(topics.length, target + READER_WINDOW_SIZE));
+      requestAnimationFrame(() => {
+        scrollRef.current?.scrollTo({ y: 0, animated: false });
+        setListVisible(true);
+        resetRef.current = null;
+      });
+    },
+    [topics.length]
+  );
 
-    setScrollRatio(clamped);
-    if (maxScroll > 0) {
-      scrollRef.current?.scrollTo({ y: clamped * maxScroll, animated: false });
-    }
-  }, []);
+  const indexForRatio = useCallback(
+    (ratio: number) => {
+      const target = clampRatio(ratio) * charMap.total;
+      let index = 0;
+      for (let i = 0; i < charMap.offsets.length; i += 1) {
+        if (charMap.offsets[i] <= target) index = i;
+        else break;
+      }
+      return index;
+    },
+    [charMap]
+  );
+
+  const seekToRatio = useCallback(
+    (ratio: number) => {
+      const clamped = clampRatio(ratio);
+      setScrollRatio(clamped);
+      jumpToIndex(indexForRatio(clamped));
+    },
+    [indexForRatio, jumpToIndex]
+  );
 
   const progressPanResponder = useMemo(() => {
     // The responder callbacks only touch refs inside gesture events, not during render.
@@ -127,41 +185,117 @@ export default function ReaderScreen() {
     });
   }, [getSeekRatio, seekToRatio]);
 
-  const scrollToTopic = useCallback((topicId: number, animated = true) => {
-    const y = offsets.current[topicId];
-    if (y == null) return;
-    scrollRef.current?.scrollTo({ y: Math.max(0, y - 8), animated });
-    setCurrentTopicId(topicId);
-    void saveProgress(topicId);
+  const handleItemLayout = useCallback((index: number, top: number, height: number) => {
+    itemTopsRef.current.set(index, top);
+    itemHeightsRef.current.set(index, height);
+
+    const pending = prependRef.current;
+    if (!pending || index < pending.start || index >= pending.end) return;
+    pending.received.add(index);
+    if (pending.received.size < pending.end - pending.start) return;
+
+    let addedHeight = 0;
+    for (let i = pending.start; i < pending.end; i += 1) {
+      addedHeight += itemHeightsRef.current.get(i) ?? 0;
+    }
+    prependRef.current = null;
+    scrollRef.current?.scrollTo({ y: Math.max(0, pending.previousY + addedHeight), animated: false });
+    setListVisible(true);
   }, []);
 
-  const handleTopicLayout = (topicId: number, y: number) => {
-    offsets.current[topicId] = y;
-    if (!didInitialScroll.current && topicId === requestedTopic.id) {
-      didInitialScroll.current = true;
-      requestAnimationFrame(() => {
-        scrollToTopic(requestedTopic.id, false);
-      });
-    }
-  };
+  const loadOlder = useCallback(() => {
+    setWindowStart((start) => {
+      if (start <= 0 || prependRef.current) return start;
+      const nextStart = Math.max(0, start - READER_WINDOW_SIZE);
+      prependRef.current = {
+        start: nextStart,
+        end: start,
+        previousY: scrollMetricsRef.current.y,
+        received: new Set<number>(),
+      };
+      setListVisible(false);
+      return nextStart;
+    });
+  }, []);
 
-  const handleScroll = (y: number, contentHeight: number, layoutHeight: number) => {
-    scrollMetricsRef.current = { contentHeight, layoutHeight };
-    const max = Math.max(1, contentHeight - layoutHeight);
-    if (!isSeekingRef.current) {
-      setScrollRatio(Math.min(1, Math.max(0, y / max)));
-    }
+  const loadNewer = useCallback(() => {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
+    setWindowEnd((end) => Math.min(topics.length, end + READER_WINDOW_SIZE));
+    requestAnimationFrame(() => {
+      loadingRef.current = false;
+    });
+  }, [topics.length]);
 
-    let activeId = topics[0]?.id ?? 1;
-    for (const topic of topics) {
-      const offset = offsets.current[topic.id];
-      if (offset != null && offset <= y + 120) activeId = topic.id;
+  const scrollToTopic = useCallback(
+    (topicId: number) => {
+      const index = topicIndexById.get(topicId);
+      if (index == null) return;
+      setTocOpen(false);
+      currentTopicIdRef.current = topicId;
+      setCurrentTopicId(topicId);
+      jumpToIndex(index);
+      void saveProgress(topicId);
+    },
+    [jumpToIndex, topicIndexById]
+  );
+
+  useEffect(() => {
+    if (!didSetInitialRouteRef.current) {
+      didSetInitialRouteRef.current = true;
+      return;
     }
-    if (activeId !== currentTopicId) {
-      setCurrentTopicId(activeId);
-      void saveProgress(activeId);
-    }
-  };
+    const frame = requestAnimationFrame(() => {
+      const index = topicIndexById.get(requestedTopic.id) ?? 0;
+      currentTopicIdRef.current = requestedTopic.id;
+      setCurrentTopicId(requestedTopic.id);
+      jumpToIndex(index);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [jumpToIndex, requestedTopic.id, topicIndexById]);
+
+  useEffect(() => {
+    void saveProgress(requestedTopic.id);
+  }, [requestedTopic.id]);
+
+  const handleScroll = useCallback(
+    (y: number, contentHeight: number, layoutHeight: number) => {
+      scrollMetricsRef.current = { y, contentHeight, layoutHeight };
+
+      if (y <= 4 && windowStart > 0 && !prependRef.current) {
+        loadOlder();
+        return;
+      }
+      if (y + layoutHeight >= contentHeight - LOAD_THRESHOLD && windowEnd < topics.length) {
+        loadNewer();
+      }
+
+      let activeIndex = windowStart;
+      for (let i = windowStart; i < windowEnd; i += 1) {
+        const top = itemTopsRef.current.get(i);
+        if (top != null && top <= y + 8) activeIndex = i;
+      }
+
+      const active = topics[activeIndex];
+      if (!active) return;
+
+      const top = itemTopsRef.current.get(activeIndex) ?? 0;
+      const height = Math.max(1, itemHeightsRef.current.get(activeIndex) ?? 1);
+      const fraction = clampRatio((y - top) / height);
+      const ratio = clampRatio(
+        ((charMap.offsets[activeIndex] ?? 0) + fraction * Math.max(1, active.text.length)) /
+          Math.max(1, charMap.total)
+      );
+
+      if (!isSeekingRef.current) setScrollRatio(ratio);
+      if (active.id !== currentTopicIdRef.current) {
+        currentTopicIdRef.current = active.id;
+        setCurrentTopicId(active.id);
+        void saveProgress(active.id);
+      }
+    },
+    [charMap, loadNewer, loadOlder, topics, windowEnd, windowStart]
+  );
 
   const handleBookmark = async () => {
     const preview = currentTopic.text.replace(/\s+/g, ' ').trim().slice(0, 160);
@@ -172,6 +306,47 @@ export default function ReaderScreen() {
   const changeFont = (delta: number) => {
     setFontSize((value) => Math.min(24, Math.max(15, value + delta)));
   };
+
+  const renderTopic = useCallback(
+    ({ item, index }: { item: (typeof topics)[number]; index: number }) => (
+      <View
+        style={styles.topicBlock}
+        onLayout={(event) => handleItemLayout(index, event.nativeEvent.layout.y, event.nativeEvent.layout.height)}>
+        <View style={[styles.topicDivider, { backgroundColor: colors.border }]}>
+          <View style={[styles.topicDividerAccent, { backgroundColor: Palette.accent }]} />
+        </View>
+        <Text style={[styles.topicNum, { color: Palette.accentStrong }]}>TOPIC {item.id} OF {topics.length}</Text>
+        <Text style={[styles.topicTitle, { color: colors.text }]}>{item.title}</Text>
+        <MarkdownText text={item.text} color={colors.text} fontSize={fontSize} lineHeight={Math.round(fontSize * 1.85)} />
+        {index === topics.length - 1 ? <Text style={[styles.endMark, { color: colors.textTertiary }]}>End of book</Text> : null}
+      </View>
+    ),
+    [colors.border, colors.text, colors.textTertiary, fontSize, handleItemLayout, topics.length]
+  );
+
+  const renderTocItem = useCallback(
+    ({ item: topic }: { item: (typeof topics)[number] }) => {
+      const active = topic.id === currentTopicId;
+      return (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => scrollToTopic(topic.id)}
+          style={({ pressed }) => [
+            styles.sheetRow,
+            {
+              borderColor: active ? Palette.accentSoft : colors.border,
+              backgroundColor: active ? Palette.accentSoft : colors.backgroundElement,
+            },
+            pressed && styles.pressed,
+          ]}>
+          <Text style={[styles.sheetNum, { color: Palette.accentStrong }]}>{String(topic.id).padStart(2, '0')}</Text>
+          <Text style={[styles.sheetRowTitle, { color: colors.text }]} numberOfLines={2}>{topic.title}</Text>
+          {active ? <Text style={[styles.sheetCurrent, { color: Palette.accentStrong }]}>Current</Text> : null}
+        </Pressable>
+      );
+    },
+    [colors.backgroundElement, colors.border, colors.text, currentTopicId, scrollToTopic]
+  );
 
   return (
     <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: colors.background }]}>
@@ -189,8 +364,9 @@ export default function ReaderScreen() {
 
       <ScrollView
         ref={scrollRef}
+        style={[styles.list, !listVisible && styles.listHidden]}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.content, { paddingBottom: 112 + insets.bottom }]}
+        contentContainerStyle={[styles.content, { paddingTop: 0, paddingBottom: 112 + insets.bottom }]}
         onLayout={(event) => {
           scrollMetricsRef.current.layoutHeight = event.nativeEvent.layout.height;
         }}
@@ -201,28 +377,10 @@ export default function ReaderScreen() {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
           handleScroll(contentOffset.y, contentSize.height, layoutMeasurement.height);
         }}
-        scrollEventThrottle={32}>
-        <View style={styles.article}>
-          <Eyebrow>COMPLETE BOOK</Eyebrow>
-          <Text style={[styles.title, { color: colors.text }]}>{bookMeta.title}</Text>
-          <Text style={[styles.byline, { color: colors.textTertiary }]}>{bookMeta.author} · {bookMeta.language}</Text>
-
-          <Text style={[styles.hint, { color: colors.textTertiary }]}>
-            Read continuously. Use Topics below to jump to any part.
-          </Text>
-
-          {topics.map((topic, index) => (
-            <View key={topic.id} onLayout={(e) => handleTopicLayout(topic.id, e.nativeEvent.layout.y)} style={styles.topicBlock}>
-              <View style={[styles.topicDivider, { backgroundColor: colors.border }]}>
-                <View style={[styles.topicDividerAccent, { backgroundColor: Palette.accent }]} />
-              </View>
-              <Text style={[styles.topicNum, { color: Palette.accentStrong }]}>TOPIC {topic.id} OF {topics.length}</Text>
-              <Text style={[styles.topicTitle, { color: colors.text }]}>{topic.title}</Text>
-              <MarkdownText text={topic.text} color={colors.text} fontSize={fontSize} lineHeight={Math.round(fontSize * 1.85)} />
-              {index === topics.length - 1 ? <Text style={[styles.endMark, { color: colors.textTertiary }]}>End of book</Text> : null}
-            </View>
-          ))}
-        </View>
+        scrollEventThrottle={16}>
+        {topics.slice(windowStart, windowEnd).map((topic, offset) => (
+          <Fragment key={topic.id}>{renderTopic({ item: topic, index: windowStart + offset })}</Fragment>
+        ))}
       </ScrollView>
 
       <View style={[styles.bottomBar, { borderTopColor: colors.border, backgroundColor: colors.background, paddingBottom: Math.max(10, insets.bottom) }]}>
@@ -289,7 +447,8 @@ export default function ReaderScreen() {
         </View>
       </View>
 
-      <Modal visible={tocOpen} transparent animationType="slide" onRequestClose={() => setTocOpen(false)}>
+      {tocOpen ? (
+      <Modal visible transparent animationType="fade" onRequestClose={() => setTocOpen(false)}>
         <View style={styles.sheetWrap}>
           <Pressable style={styles.sheetBackdrop} onPress={() => setTocOpen(false)} />
           <View style={[styles.sheet, { backgroundColor: colors.background, borderColor: colors.border, paddingBottom: Math.max(16, insets.bottom) }]}>
@@ -303,38 +462,30 @@ export default function ReaderScreen() {
                 <Text style={[styles.closeBtnText, { color: colors.textSecondary }]}>Close</Text>
               </Pressable>
             </View>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetList}>
-              {topics.map((topic) => {
-                const active = topic.id === currentTopicId;
-                return (
-                  <Pressable
-                    key={topic.id}
-                    accessibilityRole="button"
-                    onPress={() => {
-                      setTocOpen(false);
-                      requestAnimationFrame(() => scrollToTopic(topic.id, true));
-                    }}
-                    style={({ pressed }) => [
-                      styles.sheetRow,
-                      { borderColor: active ? '#DEC89C' : colors.border, backgroundColor: active ? Palette.accentSoft : colors.backgroundElement },
-                      pressed && styles.pressed,
-                    ]}>
-                    <Text style={[styles.sheetNum, { color: Palette.accentStrong }]}>{String(topic.id).padStart(2, '0')}</Text>
-                    <Text style={[styles.sheetRowTitle, { color: colors.text }]} numberOfLines={2}>{topic.title}</Text>
-                    {active ? <Text style={[styles.sheetCurrent, { color: Palette.accentStrong }]}>Current</Text> : null}
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
+            <FlatList
+              style={styles.sheetListFlex}
+              data={topics}
+              keyExtractor={(item) => String(item.id)}
+              renderItem={renderTocItem}
+              extraData={currentTopicId}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.sheetList}
+              initialNumToRender={12}
+              maxToRenderPerBatch={12}
+              windowSize={7}
+            />
           </View>
         </View>
       </Modal>
+      ) : null}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
+  list: { flex: 1 },
+  listHidden: { opacity: 0 },
   topBar: { borderBottomWidth: 1 },
   topInner: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 },
   iconButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
@@ -346,7 +497,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: Fonts.serif, fontSize: 42, lineHeight: 50, fontWeight: '400', marginTop: 8, marginBottom: 10 },
   byline: { fontSize: 13, lineHeight: 20, marginBottom: 18 },
   hint: { fontSize: 13, lineHeight: 21, marginBottom: 8 },
-  topicBlock: { paddingTop: 6 },
+  topicBlock: { width: '100%', maxWidth: ReadingWidth, alignSelf: 'center', paddingTop: 6 },
   topicDivider: { height: 1, marginTop: 22, marginBottom: 22, overflow: 'visible' },
   topicDividerAccent: { width: 72, height: 3, marginTop: -1 },
   topicNum: { fontSize: 10, fontWeight: '700', letterSpacing: 1.6, marginBottom: 8 },
@@ -370,13 +521,14 @@ const styles = StyleSheet.create({
   topicsButtonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
   sheetWrap: { flex: 1, justifyContent: 'flex-end' },
   sheetBackdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(40,37,30,0.28)' },
-  sheet: { maxHeight: '82%', borderTopLeftRadius: 16, borderTopRightRadius: 16, borderWidth: 1, borderBottomWidth: 0 },
+  sheet: { height: '82%', borderTopLeftRadius: 16, borderTopRightRadius: 16, borderWidth: 1, borderBottomWidth: 0 },
   sheetHandleWrap: { alignItems: 'center', paddingTop: 10, paddingBottom: 2 },
   sheetHandle: { width: 42, height: 4, borderRadius: 999 },
   sheetHeader: { paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
   sheetTitle: { fontSize: 28, lineHeight: 34, marginTop: 4 },
   closeBtn: { paddingVertical: 8, paddingHorizontal: 4 },
   closeBtnText: { fontSize: 13, fontWeight: '700' },
+  sheetListFlex: { flex: 1 },
   sheetList: { paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
   sheetRow: { minHeight: 54, borderWidth: 1, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
   sheetNum: { width: 28, fontSize: 11, fontWeight: '700' },

@@ -7,14 +7,40 @@ type Props = {
   lineHeight: number;
 };
 
-function inlineParts(value: string) {
-  return value.split(/(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_|`[^`]+`)/g).filter(Boolean).map((part, index) => {
-    const bold = /^\*\*.*\*\*$|^__.*__$/.test(part);
-    const italic = /^\*.*\*$|^_.*_$/.test(part);
-    const code = /^`.*`$/.test(part);
-    const content = part.replace(/^(\*\*|__|\*|_|`)|(\*\*|__|\*|_|`)$/g, '');
-    return <Text key={`${part}-${index}`} style={bold ? styles.bold : italic ? styles.italic : code ? styles.code : undefined}>{content}</Text>;
-  });
+function inlineParts(value: string, fontSize: number) {
+  return value
+    .split(/(<sup>[^<]*<\/sup>|\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_|`[^`]+`)/gi)
+    .filter(Boolean)
+    .map((part, index) => {
+      const bold = /^\*\*.*\*\*$|^__.*__$/.test(part);
+      const italic = /^\*.*\*$|^_.*_$/.test(part);
+      const code = /^`.*`$/.test(part);
+      const sup = /^<sup>[\s\S]*<\/sup>$/i.test(part);
+      const content = part
+        .replace(/^(\*\*|__|\*|_|`)|(\*\*|__|\*|_|`)$/g, '')
+        .replace(/^<sup>/i, '')
+        .replace(/<\/sup>$/i, '');
+      const children =
+        sup && /(\*\*|__|\*|_|`|<sup>)/.test(content)
+          ? inlineParts(content, fontSize)
+          : content;
+      const style = bold
+        ? styles.bold
+        : italic
+          ? styles.italic
+          : code
+            ? styles.code
+            : sup
+              ? [
+                  styles.sup,
+                  {
+                    fontSize: Math.max(9, Math.round(fontSize * 0.72)),
+                    transform: [{ translateY: -Math.max(1, Math.round(fontSize * 0.18)) }],
+                  },
+                ]
+              : undefined;
+      return <Text key={`${part}-${index}`} style={style}>{children}</Text>;
+    });
 }
 
 export default function MarkdownText({ text, color, fontSize, lineHeight }: Props) {
@@ -41,7 +67,7 @@ export default function MarkdownText({ text, color, fontSize, lineHeight }: Prop
           <Text
             key={`${index}-${block.slice(0, 20)}`}
             style={[bodyStyle, heading && styles.heading, quote && [styles.quote, { borderLeftColor: color }], list && styles.list]}>
-            {inlineParts(content)}
+            {inlineParts(content, fontSize)}
           </Text>
         );
       })}
@@ -57,4 +83,5 @@ const styles = StyleSheet.create({
   bold: { fontWeight: '700' },
   italic: { fontStyle: 'italic' },
   code: { fontFamily: 'monospace' },
+  sup: { includeFontPadding: false },
 });
