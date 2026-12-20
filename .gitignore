@@ -41,4 +41,5 @@ example
 # generated native folders
 /ios
 /android
-config.bat/privacy-site/
+config.bat
+/privacy-site/
