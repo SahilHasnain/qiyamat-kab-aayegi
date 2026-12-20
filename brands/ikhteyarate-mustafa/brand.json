@@ -73,5 +73,9 @@
     "line": "#E6DCC9",
     "danger": "#B84D43",
     "white": "#FFFFFF"
+  },
+  "privacy": {
+    "policyUrl": "https://sahilhasnain.github.io/qiyamat-kab-aayegi/privacy/ikhteyarate-mustafa/",
+    "contactEmail": "mdsahil1631@gmail.com"
   }
 }

@@ -86,6 +86,7 @@ module.exports = {
       output: 'static',
       favicon,
     },
+    privacyPolicyUrl: brand.privacy?.policyUrl,
     plugins: [
       'expo-router',
       [

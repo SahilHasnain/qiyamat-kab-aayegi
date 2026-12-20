@@ -29,18 +29,21 @@ export const Fonts = Platform.select({
   ios: {
     sans: 'system-ui',
     serif: 'Georgia',
+    urdu: 'NotoNastaliqUrdu_400Regular',
     rounded: 'ui-rounded',
     mono: 'ui-monospace',
   },
   default: {
     sans: 'normal',
     serif: 'Georgia',
+    urdu: 'NotoNastaliqUrdu_400Regular',
     rounded: 'normal',
     mono: 'monospace',
   },
   web: {
     sans: "Arial, Helvetica, sans-serif",
     serif: "Georgia, 'Times New Roman', serif",
+    urdu: "'Noto Nastaliq Urdu', serif",
     rounded: "Arial, Helvetica, sans-serif",
     mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
   },

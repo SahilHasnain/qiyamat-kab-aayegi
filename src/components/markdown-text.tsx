@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View, type TextStyle } from 'react-native';
+import { Fonts } from '@/constants/theme';
 
 type Props = {
   text: string;
@@ -46,6 +47,8 @@ function inlineParts(value: string, fontSize: number) {
 export default function MarkdownText({ text, color, fontSize, lineHeight }: Props) {
   const blocks = text.replace(/\r\n/g, '\n').split(/\n{2,}/);
   const bodyStyle: TextStyle = { color, fontSize, lineHeight };
+  const isUrdu = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(text);
+  if (isUrdu) bodyStyle.fontFamily = Fonts.urdu;
 
   return (
     <View style={styles.container}>
